@@ -1,0 +1,808 @@
+```html
+<!DOCTYPE html>
+<html lang="cs" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Procvičování Španělštiny</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            light: '#4f46e5',
+                            dark: '#6366f1',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-full transition-colors duration-200 flex flex-col justify-between">
+
+    <!-- Header -->
+    <header class="border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <span class="text-2xl">🇪🇸</span>
+                <h1 class="text-xl font-bold tracking-tight bg-gradient-to-r from-indigo-500 to-purple-600 dark:from-indigo-400 dark:to-purple-500 bg-clip-text text-transparent">
+                    Español <span class="text-slate-400 dark:text-slate-600">|</span> Čeština
+                </h1>
+            </div>
+            
+            <button id="themeToggle" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition" aria-label="Přepnout tmavý režim">
+                <!-- Sun Icon -->
+                <svg id="sunIcon" class="w-5 h-5 text-amber-500 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 9h-1m14.071-4.071l-.707.707M6.343 17.657l-.707.707m2.828-9.9a5 5 0 117.07 7.07l-2.828-2.828z" />
+                </svg>
+                <!-- Moon Icon -->
+                <svg id="moonIcon" class="w-5 h-5 text-slate-700 dark:text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-8 flex flex-col justify-center">
+        
+        <!-- ================= SELECTION SCREEN ================= -->
+        <section id="setupScreen" class="space-y-6 max-w-xl mx-auto w-full">
+            <div class="text-center space-y-2">
+                <h2 class="text-3xl font-extrabold tracking-tight">Připravit procvičování</h2>
+                <p class="text-slate-500 dark:text-slate-400">Vyberte si směr překladu a okruhy slovíček.</p>
+            </div>
+
+            <!-- Direction Choice Card -->
+            <div class="bg-white dark:bg-slate-950 p-6 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-800/60 space-y-4">
+                <h3 class="font-semibold text-lg">1. Směr překladu</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <button id="dirEsCz" class="flex flex-col items-center justify-center p-4 rounded-xl border-2 border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/20 text-indigo-700 dark:text-indigo-300 transition duration-150 group">
+                        <span class="text-3xl mb-2 group-hover:scale-110 transition-transform">🇪🇸 ➔ 🇨🇿</span>
+                        <span class="font-bold">Španělština do Češtiny</span>
+                    </button>
+                    <button id="dirCzEs" class="flex flex-col items-center justify-center p-4 rounded-xl border-2 border-slate-200 dark:border-slate-800 hover:border-indigo-500 dark:hover:border-indigo-400 text-slate-700 dark:text-slate-300 transition duration-150 group">
+                        <span class="text-3xl mb-2 group-hover:scale-110 transition-transform">🇨🇿 ➔ 🇪🇸</span>
+                        <span class="font-bold">Čeština do Španělštiny</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Category Selection Card -->
+            <div class="bg-white dark:bg-slate-950 p-6 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-800/60 space-y-4">
+                <div class="flex justify-between items-center">
+                    <h3 class="font-semibold text-lg">2. Výběr kategorií</h3>
+                    <div class="space-x-2">
+                        <button id="selectAllBtn" class="text-xs text-indigo-600 dark:text-indigo-400 font-medium hover:underline">Vybrat vše</button>
+                        <span class="text-slate-300">|</span>
+                        <button id="deselectAllBtn" class="text-xs text-slate-500 hover:underline">Odznačit vše</button>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-3" id="categoriesGrid">
+                    <!-- Categories will be rendered here dynamically -->
+                </div>
+            </div>
+
+            <!-- Start Button -->
+            <button id="startQuizBtn" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold py-4 px-6 rounded-2xl shadow-lg hover:from-indigo-700 hover:to-purple-700 transition transform hover:-translate-y-0.5 active:translate-y-0">
+                Spustit procvičování
+            </button>
+        </section>
+
+
+        <!-- ================= QUIZ SCREEN ================= -->
+        <section id="quizScreen" class="hidden max-w-xl mx-auto w-full space-y-6">
+            <!-- Progress Tracker -->
+            <div class="flex justify-between items-center text-sm font-semibold text-slate-500 dark:text-slate-400 px-1">
+                <span id="quizCategoryBadge" class="bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-3 py-1 rounded-full text-xs">Kategorie</span>
+                <span id="quizProgressText">Slovíčko 0 z 0</span>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-slate-200 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+                <div id="quizProgressBar" class="bg-indigo-600 dark:bg-indigo-400 h-full w-0 transition-all duration-300"></div>
+            </div>
+
+            <!-- Flashcard Container -->
+            <div id="quizCard" class="bg-white dark:bg-slate-950 p-8 rounded-3xl shadow-2xl border-2 border-slate-100 dark:border-slate-800/60 transition-all duration-300 flex flex-col items-center justify-center text-center space-y-6 min-h-[220px]">
+                <span id="quizWordLang" class="text-xs uppercase tracking-widest text-slate-400 font-bold">Přeložte</span>
+                <h3 id="quizWordToTranslate" class="text-3xl font-black text-slate-800 dark:text-white break-words w-full">Slovo</h3>
+                
+                <!-- Feedback Icon Area (revealed on answer) -->
+                <div id="feedbackIcon" class="hidden text-5xl animate-bounce"></div>
+            </div>
+
+            <!-- Input and Action Box -->
+            <div class="space-y-4">
+                <div class="relative group">
+                    <input type="text" id="answerInput" autocomplete="off" placeholder="Napište překlad..." 
+                        class="w-full text-center text-xl font-medium py-4 px-6 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 focus:border-indigo-500 dark:focus:border-indigo-400 focus:outline-none focus:ring-4 focus:ring-indigo-100 dark:focus:ring-indigo-950/50 shadow-md transition" />
+                </div>
+
+                <!-- Live feedback detailed message -->
+                <div id="answerFeedbackMessage" class="hidden text-center p-4 rounded-2xl font-semibold text-lg transition duration-200"></div>
+
+                <div class="flex gap-3">
+                    <button id="quitBtn" class="flex-1 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 font-semibold py-4 px-6 rounded-2xl transition">
+                        Ukončit
+                    </button>
+                    <button id="submitBtn" class="flex-[2] bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-6 rounded-2xl shadow-md transition">
+                        Odeslat
+                    </button>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================= RESULTS SCREEN ================= -->
+        <section id="resultsScreen" class="hidden max-w-2xl mx-auto w-full space-y-8 animate-fade-in">
+            <div class="text-center space-y-4">
+                <span class="text-6xl">🎉</span>
+                <h2 class="text-3xl font-extrabold tracking-tight">Procvičování dokončeno!</h2>
+                <p class="text-slate-500 dark:text-slate-400">Podívejte se, jak se vám dnes dařilo.</p>
+            </div>
+
+            <!-- Score Visualizer -->
+            <div class="bg-white dark:bg-slate-950 p-8 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-800/60 flex flex-col md:flex-row items-center justify-around gap-6">
+                <div class="relative flex items-center justify-center">
+                    <!-- SVG Circular Progress Bar -->
+                    <svg class="w-36 h-36">
+                        <circle class="text-slate-100 dark:text-slate-800" stroke-width="10" stroke="currentColor" fill="transparent" r="58" cx="72" cy="72" />
+                        <circle id="scoreCircle" class="text-emerald-500" stroke-width="10" stroke-dasharray="364.4" stroke-dashoffset="364.4" stroke-linecap="round" stroke="currentColor" fill="transparent" r="58" cx="72" cy="72" style="transform: rotate(-90deg); transform-origin: 50% 50%;" />
+                    </svg>
+                    <div class="absolute text-center">
+                        <span id="scorePercent" class="text-3xl font-black text-slate-800 dark:text-white">0%</span>
+                        <p class="text-xs text-slate-400 uppercase font-semibold tracking-wider">Úspěšnost</p>
+                    </div>
+                </div>
+
+                <div class="space-y-2 text-center md:text-left">
+                    <p class="text-lg">Správných odpovědí: <span id="correctAnswersCount" class="font-bold text-emerald-500">0</span> z <span id="totalQuestionsCount" class="font-bold">0</span></p>
+                    <p id="evaluationMessage" class="text-slate-500 dark:text-slate-400 font-medium italic">Skvělý výsledek!</p>
+                </div>
+            </div>
+
+            <!-- Mistake Logs (if any) -->
+            <div id="mistakesSection" class="space-y-3 hidden">
+                <h3 class="font-bold text-lg px-1 flex items-center gap-2">
+                    <span>❌ Slovíčka k procvičení</span>
+                    <span id="mistakeBadge" class="bg-rose-100 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs px-2 py-0.5 rounded-full font-bold">0</span>
+                </h3>
+                <div class="bg-white dark:bg-slate-950 rounded-2xl shadow-md border border-slate-100 dark:border-slate-800/60 overflow-hidden max-h-72 overflow-y-auto" id="mistakesList">
+                    <!-- Dynamic mistake list items -->
+                </div>
+            </div>
+
+            <!-- Retry Button -->
+            <button id="retryBtn" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold py-4 px-6 rounded-2xl shadow-lg hover:from-indigo-700 hover:to-purple-700 transition">
+                Opakovat a změnit nastavení
+            </button>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 py-4 text-center text-xs text-slate-400 dark:text-slate-600">
+        Čeština / Španělština Slovníček • 2026
+    </footer>
+
+    <!-- ================= JAVASCRIPT ================= -->
+    <script>
+        // --- DATASET FROM IMAGE ---
+        const vocabulary = [
+            // Měsíce
+            { cz: "Leden", es: "Enero", cat: "Měsíce" },
+            { cz: "Únor", es: "Febrero", cat: "Měsíce" },
+            { cz: "Březen", es: "Marzo", cat: "Měsíce" }, // Opraven překlep z Martin na Marzo
+            { cz: "Duben", es: "Abril", cat: "Měsíce" },
+            { cz: "Květen", es: "Mayo", cat: "Měsíce" },
+            { cz: "Červen", es: "Junio", cat: "Měsíce" },
+            { cz: "Červenec", es: "Julio", cat: "Měsíce" },
+            { cz: "Srpen", es: "Agosto", cat: "Měsíce" },
+            { cz: "Září", es: "Septiembre", cat: "Měsíce" },
+            { cz: "Říjen", es: "Octubre", cat: "Měsíce" },
+            { cz: "Listopad", es: "Noviembre", cat: "Měsíce" },
+            { cz: "Prosinec", es: "Diciembre", cat: "Měsíce" },
+
+            // Dny
+            { cz: "Pondělí", es: "Lunes", cat: "Dny v týdnu" },
+            { cz: "Úterý", es: "Martes", cat: "Dny v týdnu" },
+            { cz: "Středa", es: "Miércoles", cat: "Dny v týdnu" },
+            { cz: "Čtvrtek", es: "Jueves", cat: "Dny v týdnu" },
+            { cz: "Pátek", es: "Viernes", cat: "Dny v týdnu" },
+            { cz: "Sobota", es: "Sábado", cat: "Dny v týdnu" },
+            { cz: "Neděle", es: "Domingo", cat: "Dny v týdnu" },
+
+            // Rodina
+            { cz: "Rodiče", es: "Padres", cat: "Rodina" },
+            { cz: "Máma", es: "Madre", cat: "Rodina" },
+            { cz: "Táta", es: "Padre", cat: "Rodina" },
+            { cz: "Sourozenci", es: "Hermanos", cat: "Rodina" },
+            { cz: "Sestra", es: "Hermana", cat: "Rodina" },
+            { cz: "Bratr", es: "Hermano", cat: "Rodina" },
+            { cz: "Děti", es: "Hijos", cat: "Rodina" },
+            { cz: "Dcera", es: "Hija", cat: "Rodina" },
+            { cz: "Syn", es: "Hijo", cat: "Rodina" },
+            { cz: "Manželé", es: "Esposos", cat: "Rodina" },
+            { cz: "Manžel", es: "Marido", cat: "Rodina" },
+            { cz: "Manželka", es: "Mujer", cat: "Rodina" },
+            { cz: "Babička", es: "Abuela", cat: "Rodina" },
+            { cz: "Děda", es: "Abuelo", cat: "Rodina" },
+            { cz: "Přítel", es: "Novio", cat: "Rodina" },
+            { cz: "Přítelkyně", es: "Novia", cat: "Rodina" },
+            { cz: "Neteř", es: "Sobrina", cat: "Rodina" },
+            { cz: "Synovec", es: "Sobrino", cat: "Rodina" },
+            { cz: "Švagrové", es: "Cuñadas", cat: "Rodina" },
+            { cz: "Tchán", es: "Suegro", cat: "Rodina" },
+            { cz: "Tchýně", es: "Suegra", cat: "Rodina" },
+            { cz: "Snacha", es: "Nuera", cat: "Rodina" },
+            { cz: "Zeť", es: "Yerno", cat: "Rodina" },
+            { cz: "Vnučka", es: "Nieta", cat: "Rodina" },
+            { cz: "Vnuk", es: "Nieto", cat: "Rodina" },
+            { cz: "Strýc", es: "Tío", cat: "Rodina" },
+            { cz: "Bratranci", es: "Primos", cat: "Rodina" },
+
+            // Slovesa
+            { cz: "Přejít", es: "Cruzar", cat: "Slovesa" },
+            { cz: "Platit", es: "Pagar", cat: "Slovesa" },
+            { cz: "Číst", es: "Leer", cat: "Slovesa" },
+            { cz: "Kreslit", es: "Pintar", cat: "Slovesa" },
+            { cz: "Koupat se", es: "Bañarse", cat: "Slovesa" },
+            { cz: "Jíst", es: "Comer", cat: "Slovesa" },
+            { cz: "Navštívit", es: "Visitar", cat: "Slovesa" },
+            { cz: "Vařit", es: "Cocinar", cat: "Slovesa" },
+            { cz: "Běhat", es: "Correr", cat: "Slovesa" },
+            { cz: "Pracovat", es: "Trabajar", cat: "Slovesa" },
+            { cz: "Jezdit", es: "Montar", cat: "Slovesa" },
+            { cz: "Ničit", es: "Romper", cat: "Slovesa" },
+            { cz: "Plavat", es: "Nadar", cat: "Slovesa" },
+            { cz: "Cestovat", es: "Viajar", cat: "Slovesa" },
+            { cz: "Uklízet", es: "Limpiar", cat: "Slovesa" },
+            { cz: "Bruslit", es: "Patinar", cat: "Slovesa" },
+            { cz: "Česat se", es: "Peinar se", cat: "Slovesa" },
+            { cz: "Sprchovat se", es: "Ducharse", cat: "Slovesa" },
+            { cz: "Mluvit", es: "Hablar", cat: "Slovesa" },
+            { cz: "Mít", es: "Tener", cat: "Slovesa" },
+            { cz: "Být", es: "Ser", cat: "Slovesa" },
+            { cz: "Obědvat", es: "Almorzar", cat: "Slovesa" },
+            { cz: "Dělat", es: "Hacer", cat: "Slovesa" },
+            { cz: "Jít si lehnout", es: "Acostarse", cat: "Slovesa" },
+            { cz: "Položit", es: "Poner", cat: "Slovesa" },
+            { cz: "Zpívat", es: "Cantar", cat: "Slovesa" }, // akceptujeme i "Spívat" z obrázku
+            { cz: "Tancovat", es: "Bailar", cat: "Slovesa" },
+            { cz: "Poslouchat", es: "Escuchar", cat: "Slovesa" },
+            { cz: "Hrát hry", es: "Jugar", cat: "Slovesa" },
+            { cz: "Hrát na nástroj", es: "Tocar", cat: "Slovesa" },
+            { cz: "Učit se", es: "Aprender", cat: "Slovesa" },
+            { cz: "Pít", es: "Beber", cat: "Slovesa" },
+            { cz: "Bydlet", es: "Vivir", cat: "Slovesa" },
+            { cz: "Psát", es: "Escribir", cat: "Slovesa" },
+            { cz: "Spát", es: "Dormir", cat: "Slovesa" },
+            { cz: "Jít", es: "Ir", cat: "Slovesa" },
+            { cz: "Vidět", es: "Ver", cat: "Slovesa" },
+            { cz: "Vzbudit se", es: "Levantarse", cat: "Slovesa" },
+            { cz: "Začít", es: "Empezar", cat: "Slovesa" },
+            { cz: "Jít ven", es: "Salir", cat: "Slovesa" },
+            { cz: "Říct", es: "Decir", cat: "Slovesa" },
+            { cz: "Končit", es: "Terminar", cat: "Slovesa" },
+            { cz: "Probudit se", es: "Despertarse", cat: "Slovesa" },
+            { cz: "Snídat", es: "Desayunar", cat: "Slovesa" },
+            { cz: "Večeřet", es: "Cenar", cat: "Slovesa" },
+            { cz: "Oblékat se", es: "Vestirse", cat: "Slovesa" },
+
+            // Lidské Tělo
+            { cz: "Hlava", es: "La cabeza", cat: "Lidské tělo" },
+            { cz: "Čelo", es: "Frente", cat: "Lidské tělo" },
+            { cz: "Vlasy", es: "Pelo", cat: "Lidské tělo" },
+            { cz: "Oči", es: "Ojos", cat: "Lidské tělo" },
+            { cz: "Nos", es: "Nariz", cat: "Lidské tělo" },
+            { cz: "Pusa", es: "Boca", cat: "Lidské tělo" },
+            { cz: "Rty", es: "Labios", cat: "Lidské tělo" },
+            { cz: "Krk", es: "Cuello", cat: "Lidské tělo" },
+            { cz: "Brada", es: "Barbilla", cat: "Lidské tělo" },
+            { cz: "Obočí", es: "Cejas", cat: "Lidské tělo" },
+            { cz: "Loket", es: "Codo", cat: "Lidské tělo" },
+            { cz: "Zápěstí", es: "Muñeca", cat: "Lidské tělo" },
+            { cz: "Kotník", es: "Tobillo", cat: "Lidské tělo" },
+            { cz: "Ruka (celá)", es: "Brazo", cat: "Lidské tělo" },
+            { cz: "Ruka (dlaň)", es: "Mano", cat: "Lidské tělo" },
+            { cz: "Nohy", es: "Piernas", cat: "Lidské tělo" },
+            { cz: "Chodidla", es: "Pies", cat: "Lidské tělo" },
+            { cz: "Prsty", es: "Dedos", cat: "Lidské tělo" },
+            { cz: "Nehty", es: "Uñas", cat: "Lidské tělo" },
+            { cz: "Zadek", es: "Culo", cat: "Lidské tělo" },
+            { cz: "Břícho", es: "Estómago", cat: "Lidské tělo" },
+            { cz: "Záda", es: "Espalda", cat: "Lidské tělo" },
+            { cz: "Kolena", es: "Rodilla", cat: "Lidské tělo" },
+            { cz: "Ramena", es: "Hombros", cat: "Lidské tělo" },
+            { cz: "Hrudník", es: "Pecho", cat: "Lidské tělo" },
+            { cz: "Prsa", es: "Tetas", cat: "Lidské tělo" },
+            { cz: "Obličej", es: "Cara", cat: "Lidské tělo" },
+            { cz: "Tváře", es: "Mejilla", cat: "Lidské tělo" },
+            { cz: "Krk / throat", es: "Garganta", cat: "Lidské tělo" },
+            { cz: "Srdce", es: "Corazón", cat: "Lidské tělo" },
+            { cz: "Bok", es: "Cadera", cat: "Lidské tělo" },
+            { cz: "Zuby", es: "Dientes", cat: "Lidské tělo" },
+            { cz: "Pas", es: "Cintura", cat: "Lidské tělo" },
+            { cz: "Pata", es: "Talón", cat: "Lidské tělo" },
+            { cz: "Rohy", es: "Cuernos", cat: "Lidské tělo" },
+            { cz: "Podpaží", es: "Axilas", cat: "Lidské tělo" },
+
+            // Popis & Ovoce (Vlastnosti, Barvy a Jídlo)
+            { cz: "Vysoký", es: "Alto", cat: "Vlastnosti & Jídlo" },
+            { cz: "Nízký / Malý", es: "Bajo", cat: "Vlastnosti & Jídlo" },
+            { cz: "Tlustý", es: "Gordo", cat: "Vlastnosti & Jídlo" },
+            { cz: "Štíhlý", es: "Delgado", cat: "Vlastnosti & Jídlo" },
+            { cz: "Hubený", es: "Flaco", cat: "Vlastnosti & Jídlo" },
+            { cz: "Starý", es: "Viejo", cat: "Vlastnosti & Jídlo" },
+            { cz: "Mladý", es: "Joven", cat: "Vlastnosti & Jídlo" },
+            { cz: "Silný", es: "Fuerte", cat: "Vlastnosti & Jídlo" },
+            { cz: "Blonďatý", es: "Rubio", cat: "Vlastnosti & Jídlo" },
+            { cz: "Tmavovlasý", es: "Moreno", cat: "Vlastnosti & Jídlo" },
+            { cz: "Zrzavý", es: "Pelirrojo", cat: "Vlastnosti & Jídlo" },
+            { cz: "Plešatý", es: "Calvo", cat: "Vlastnosti & Jídlo" },
+            { cz: "Krátký", es: "Corto", cat: "Vlastnosti & Jídlo" },
+            { cz: "Dlouhý", es: "Largo", cat: "Vlastnosti & Jídlo" },
+            { cz: "Rovný", es: "Liso", cat: "Vlastnosti & Jídlo" },
+            { cz: "Kudrnatý", es: "Rizado", cat: "Vlastnosti & Jídlo" },
+            { cz: "Vlnitý", es: "Ondulado", cat: "Vlastnosti & Jídlo" },
+            { cz: "Vousy", es: "Barba", cat: "Vlastnosti & Jídlo" },
+            { cz: "Knírek", es: "Bigote", cat: "Vlastnosti & Jídlo" },
+            { cz: "Nosí brýle", es: "Lleva gafas", cat: "Vlastnosti & Jídlo" },
+            { cz: "Černý (oči)", es: "Negros", cat: "Vlastnosti & Jídlo" },
+            { cz: "Modrý (oči)", es: "Azules", cat: "Vlastnosti & Jídlo" },
+            { cz: "Zelený (oči)", es: "Verdes", cat: "Vlastnosti & Jídlo" },
+            { cz: "Hnědý (oči)", es: "Marrones", cat: "Vlastnosti & Jídlo" },
+            { cz: "Jablko", es: "Manzana", cat: "Vlastnosti & Jídlo" },
+            { cz: "Hruška", es: "Pera", cat: "Vlastnosti & Jídlo" },
+            { cz: "Banán", es: "Plátano", cat: "Vlastnosti & Jídlo" },
+            { cz: "Pomeranč", es: "Naranja", cat: "Vlastnosti & Jídlo" },
+            { cz: "Citron", es: "Limón", cat: "Vlastnosti & Jídlo" },
+            { cz: "Jahoda", es: "Fresa", cat: "Vlastnosti & Jídlo" },
+            { cz: "Hrozny", es: "Uvas", cat: "Vlastnosti & Jídlo" },
+            { cz: "Meloun", es: "Sandía", cat: "Vlastnosti & Jídlo" },
+            { cz: "Třešeň", es: "Cereza", cat: "Vlastnosti & Jídlo" },
+            { cz: "Ananas", es: "Piña", cat: "Vlastnosti & Jídlo" },
+            { cz: "Mango", es: "Mango", cat: "Vlastnosti & Jídlo" },
+            { cz: "Kiwi", es: "Kiwi", cat: "Vlastnosti & Jídlo" },
+            { cz: "Broskev", es: "Melocotón", cat: "Vlastnosti & Jídlo" },
+            { cz: "Cukrový meloun", es: "Melón", cat: "Vlastnosti & Jídlo" },
+            { cz: "Borůvka", es: "Arándano", cat: "Vlastnosti & Jídlo" },
+            { cz: "Švestka", es: "Ciruela", cat: "Vlastnosti & Jídlo" },
+            { cz: "Meruňka", es: "Albaricoque", cat: "Vlastnosti & Jídlo" },
+            { cz: "Malina", es: "Frambuesa", cat: "Vlastnosti & Jídlo" },
+            { cz: "Ostružina", es: "Mora", cat: "Vlastnosti & Jídlo" },
+            { cz: "Kokos", es: "Coco", cat: "Vlastnosti & Jídlo" },
+            { cz: "Mandarinka", es: "Mandarina", cat: "Vlastnosti & Jídlo" },
+            { cz: "Limetka", es: "Lima", cat: "Vlastnosti & Jídlo" },
+            { cz: "Mrkev", es: "Zanahriona", cat: "Vlastnosti & Jídlo" }
+        ];
+
+        // --- APP STATE ---
+        let currentDirection = 'es-cz'; // 'es-cz' nebo 'cz-es'
+        let selectedCategories = [];
+        let currentQuizPool = [];
+        let currentIndex = 0;
+        let score = 0;
+        let mistakes = [];
+        let hasSubmitted = false;
+
+        // --- THEME STATE ---
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+            document.getElementById('sunIcon').classList.remove('hidden');
+            document.getElementById('moonIcon').classList.add('hidden');
+        } else {
+            document.documentElement.classList.remove('dark');
+            document.getElementById('sunIcon').classList.add('hidden');
+            document.getElementById('moonIcon').classList.remove('hidden');
+        }
+
+        // --- DOM ELEMENTS ---
+        const themeToggle = document.getElementById('themeToggle');
+        const sunIcon = document.getElementById('sunIcon');
+        const moonIcon = document.getElementById('moonIcon');
+
+        const setupScreen = document.getElementById('setupScreen');
+        const quizScreen = document.getElementById('quizScreen');
+        const resultsScreen = document.getElementById('resultsScreen');
+
+        const dirEsCz = document.getElementById('dirEsCz');
+        const dirCzEs = document.getElementById('dirCzEs');
+        const categoriesGrid = document.getElementById('categoriesGrid');
+        const selectAllBtn = document.getElementById('selectAllBtn');
+        const deselectAllBtn = document.getElementById('deselectAllBtn');
+        const startQuizBtn = document.getElementById('startQuizBtn');
+
+        const quizCategoryBadge = document.getElementById('quizCategoryBadge');
+        const quizProgressText = document.getElementById('quizProgressText');
+        const quizProgressBar = document.getElementById('quizProgressBar');
+        const quizCard = document.getElementById('quizCard');
+        const quizWordLang = document.getElementById('quizWordLang');
+        const quizWordToTranslate = document.getElementById('quizWordToTranslate');
+        const feedbackIcon = document.getElementById('feedbackIcon');
+        const answerInput = document.getElementById('answerInput');
+        const answerFeedbackMessage = document.getElementById('answerFeedbackMessage');
+        const quitBtn = document.getElementById('quitBtn');
+        const submitBtn = document.getElementById('submitBtn');
+
+        const scorePercent = document.getElementById('scorePercent');
+        const scoreCircle = document.getElementById('scoreCircle');
+        const correctAnswersCount = document.getElementById('correctAnswersCount');
+        const totalQuestionsCount = document.getElementById('totalQuestionsCount');
+        const evaluationMessage = document.getElementById('evaluationMessage');
+        const mistakesSection = document.getElementById('mistakesSection');
+        const mistakesList = document.getElementById('mistakesList');
+        const mistakeBadge = document.getElementById('mistakeBadge');
+        const retryBtn = document.getElementById('retryBtn');
+
+        // --- PREPARE CATEGORIES LIST ---
+        const uniqueCategories = [...new Set(vocabulary.map(item => item.cat))];
+        selectedCategories = [...uniqueCategories]; // all selected by default
+
+        function renderCategories() {
+            categoriesGrid.innerHTML = '';
+            uniqueCategories.forEach((category, idx) => {
+                const count = vocabulary.filter(v => v.cat === category).length;
+                const isChecked = selectedCategories.includes(category);
+                
+                const label = document.createElement('label');
+                label.className = `flex items-center space-x-3 p-3 rounded-xl border cursor-pointer select-none transition ${
+                    isChecked 
+                    ? 'border-indigo-500 bg-indigo-50/40 dark:bg-indigo-950/20' 
+                    : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                }`;
+                
+                label.innerHTML = `
+                    <input type="checkbox" value="${category}" ${isChecked ? 'checked' : ''} class="w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500 accent-indigo-600">
+                    <div class="flex-grow">
+                        <span class="block font-semibold text-sm">${category}</span>
+                        <span class="block text-xs text-slate-400 dark:text-slate-500">${count} slovíček</span>
+                    </div>
+                `;
+                
+                // Add event listener to checkbox
+                const checkbox = label.querySelector('input');
+                checkbox.addEventListener('change', (e) => {
+                    if (e.target.checked) {
+                        if (!selectedCategories.includes(category)) selectedCategories.push(category);
+                    } else {
+                        selectedCategories = selectedCategories.filter(c => c !== category);
+                    }
+                    renderCategories(); // Redraw borders
+                });
+
+                categoriesGrid.appendChild(label);
+            });
+        }
+
+        // Initialize setup screen UI
+        renderCategories();
+
+        // --- THEME TOGGLE EVENT ---
+        themeToggle.addEventListener('click', () => {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.theme = 'light';
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.theme = 'dark';
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+            }
+        });
+
+        // --- SELECTION EVENTS ---
+        dirEsCz.addEventListener('click', () => {
+            currentDirection = 'es-cz';
+            dirEsCz.className = "flex flex-col items-center justify-center p-4 rounded-xl border-2 border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/20 text-indigo-700 dark:text-indigo-300 transition duration-150 group";
+            dirCzEs.className = "flex flex-col items-center justify-center p-4 rounded-xl border-2 border-slate-200 dark:border-slate-800 hover:border-indigo-500 dark:hover:border-indigo-400 text-slate-700 dark:text-slate-300 transition duration-150 group";
+        });
+
+        dirCzEs.addEventListener('click', () => {
+            currentDirection = 'cz-es';
+            dirCzEs.className = "flex flex-col items-center justify-center p-4 rounded-xl border-2 border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/20 text-indigo-700 dark:text-indigo-300 transition duration-150 group";
+            dirEsCz.className = "flex flex-col items-center justify-center p-4 rounded-xl border-2 border-slate-200 dark:border-slate-800 hover:border-indigo-500 dark:hover:border-indigo-400 text-slate-700 dark:text-slate-300 transition duration-150 group";
+        });
+
+        selectAllBtn.addEventListener('click', () => {
+            selectedCategories = [...uniqueCategories];
+            renderCategories();
+        });
+
+        deselectAllBtn.addEventListener('click', () => {
+            selectedCategories = [];
+            renderCategories();
+        });
+
+        // --- SHUFFLE FUNCTION ---
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex !== 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        // --- STRING NORMALIZATION FOR CLEVER MATCHING ---
+        function cleanString(str) {
+            if (!str) return '';
+            return str
+                .toLowerCase()
+                // Odstranění diakritiky
+                .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                // Odstranění španělských členů (el, la, los, las) na začátku
+                .replace(/^(el|la|los|las|un|una)\s+/i, '')
+                // Odstranění nadbytečných mezer
+                .trim()
+                .replace(/\s+/g, ' ');
+        }
+
+        // Zkontroluje, zda se odpověď uživatele shoduje se správnou odpovědí
+        function checkAnswer(userAnswer, correctAnswer) {
+            const cleanUser = cleanString(userAnswer);
+            
+            // Rozdělení odpovědí podle lomítka (pro případy jako "Nízký / Malý")
+            const parts = correctAnswer.split('/').map(part => cleanString(part));
+            
+            // Speciální podpora pro závorky, např. "Ruka (celá)" -> zkusíme matchovat jak "Ruka (celá)", tak čistou "Ruka"
+            const expandedParts = [];
+            parts.forEach(part => {
+                expandedParts.push(part);
+                if (part.includes('(')) {
+                    // vytáhnout jen text před závorkou
+                    const cleanWithoutBracket = part.split('(')[0].trim();
+                    if (cleanWithoutBracket) expandedParts.push(cleanWithoutBracket);
+                }
+            });
+
+            // Přidáme podporu pro "Spívat" / "Zpívat"
+            if (correctAnswer.toLowerCase() === 'zpivat' || correctAnswer.toLowerCase() === 'spivat') {
+                expandedParts.push('zpivat', 'spivat');
+            }
+
+            return expandedParts.includes(cleanUser);
+        }
+
+        // --- START QUIZ ---
+        startQuizBtn.addEventListener('click', () => {
+            if (selectedCategories.length === 0) {
+                alert('Prosím, zvolte alespoň jednu kategorii slovíček.');
+                return;
+            }
+
+            // Filter vocabulary based on selected categories
+            currentQuizPool = vocabulary.filter(item => selectedCategories.includes(item.cat));
+            
+            // Shuffle pool
+            shuffle(currentQuizPool);
+
+            // Reset quiz states
+            currentIndex = 0;
+            score = 0;
+            mistakes = [];
+            hasSubmitted = false;
+
+            // Switch Screen
+            setupScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+
+            loadWord();
+        });
+
+        // --- LOAD WORD ---
+        function loadWord() {
+            hasSubmitted = false;
+            answerInput.value = '';
+            answerInput.disabled = false;
+            
+            // Reset colors of Card and Input
+            quizCard.className = "bg-white dark:bg-slate-950 p-8 rounded-3xl shadow-2xl border-2 border-slate-100 dark:border-slate-800/60 transition-all duration-300 flex flex-col items-center justify-center text-center space-y-6 min-h-[220px]";
+            answerInput.className = "w-full text-center text-xl font-medium py-4 px-6 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 focus:border-indigo-500 dark:focus:border-indigo-400 focus:outline-none focus:ring-4 focus:ring-indigo-100 dark:focus:ring-indigo-950/50 shadow-md transition";
+            
+            feedbackIcon.classList.add('hidden');
+            answerFeedbackMessage.classList.add('hidden');
+            answerFeedbackMessage.className = "hidden text-center p-4 rounded-2xl font-semibold text-lg transition duration-200";
+
+            submitBtn.textContent = 'Odeslat';
+            submitBtn.className = "flex-[2] bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-6 rounded-2xl shadow-md transition";
+
+            const currentWord = currentQuizPool[currentIndex];
+            
+            // Progress tracker
+            quizCategoryBadge.textContent = currentWord.cat;
+            quizProgressText.textContent = `Slovíčko ${currentIndex + 1} z ${currentQuizPool.length}`;
+            const progressPercent = ((currentIndex) / currentQuizPool.length) * 100;
+            quizProgressBar.style.width = `${progressPercent}%`;
+
+            // Display Word
+            if (currentDirection === 'es-cz') {
+                quizWordLang.textContent = "Přeložte do češtiny";
+                quizWordToTranslate.textContent = currentWord.es;
+            } else {
+                quizWordLang.textContent = "Přeložte do španělštiny";
+                quizWordToTranslate.textContent = currentWord.cz;
+            }
+
+            // Autofocus
+            setTimeout(() => {
+                answerInput.focus();
+            }, 50);
+        }
+
+        // --- SUBMIT ANSWER / CONTINUE ---
+        function handleSubmit() {
+            if (hasSubmitted) {
+                // Moving to next word
+                currentIndex++;
+                if (currentIndex < currentQuizPool.length) {
+                    loadWord();
+                } else {
+                    showResults();
+                }
+                return;
+            }
+
+            const userAnswer = answerInput.value.trim();
+            if (!userAnswer) return; // do not submit empty answers
+
+            const currentWord = currentQuizPool[currentIndex];
+            const correctAnswer = currentDirection === 'es-cz' ? currentWord.cz : currentWord.es;
+            const originalQuestion = currentDirection === 'es-cz' ? currentWord.es : currentWord.cz;
+            
+            const isCorrect = checkAnswer(userAnswer, correctAnswer);
+            hasSubmitted = true;
+            answerInput.disabled = true;
+
+            if (isCorrect) {
+                score++;
+                
+                // Visual Success state
+                quizCard.className = "bg-emerald-50 dark:bg-emerald-950/20 p-8 rounded-3xl shadow-2xl border-2 border-emerald-500 dark:border-emerald-500/80 transition-all duration-300 flex flex-col items-center justify-center text-center space-y-6 min-h-[220px]";
+                answerInput.className = "w-full text-center text-xl font-medium py-4 px-6 rounded-2xl border-2 border-emerald-500 dark:border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-200 shadow-md transition";
+                
+                feedbackIcon.textContent = "✅";
+                feedbackIcon.classList.remove('hidden');
+
+                answerFeedbackMessage.textContent = `Výborně! Správná odpověď.`;
+                answerFeedbackMessage.className = "block text-center p-4 rounded-2xl font-bold text-lg bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 transition duration-200";
+            } else {
+                // Log mistake
+                mistakes.push({
+                    question: originalQuestion,
+                    userAnswer: userAnswer,
+                    correctAnswer: correctAnswer
+                });
+
+                // Visual Error state
+                quizCard.className = "bg-rose-50 dark:bg-rose-950/10 p-8 rounded-3xl shadow-2xl border-2 border-rose-500 dark:border-rose-500/80 transition-all duration-300 flex flex-col items-center justify-center text-center space-y-6 min-h-[220px]";
+                answerInput.className = "w-full text-center text-xl font-medium py-4 px-6 rounded-2xl border-2 border-rose-500 dark:border-rose-500 bg-rose-50 dark:bg-rose-950/30 text-rose-800 dark:text-rose-200 shadow-md transition";
+                
+                feedbackIcon.textContent = "❌";
+                feedbackIcon.classList.remove('hidden');
+
+                answerFeedbackMessage.innerHTML = `Chyba! Správně je: <span class="underline">${correctAnswer}</span>`;
+                answerFeedbackMessage.className = "block text-center p-4 rounded-2xl font-bold text-lg bg-rose-100 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 transition duration-200";
+            }
+
+            // Change button to "Continue"
+            submitBtn.textContent = 'Pokračovat';
+            submitBtn.className = "flex-[2] bg-slate-800 dark:bg-slate-100 hover:bg-slate-900 dark:hover:bg-white text-white dark:text-slate-900 font-bold py-4 px-6 rounded-2xl shadow-md transition";
+        }
+
+        // Listen for submit events
+        submitBtn.addEventListener('click', handleSubmit);
+        
+        answerInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                handleSubmit();
+            }
+        });
+
+        // --- QUIT QUIZ EARLY ---
+        quitBtn.addEventListener('click', () => {
+            if (confirm('Opravdu chcete ukončit aktuální procvičování?')) {
+                quizScreen.classList.add('hidden');
+                setupScreen.classList.remove('hidden');
+            }
+        });
+
+
+        // ================= SHOW RESULTS =================
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+
+            // Set final progress bar to 100%
+            quizProgressBar.style.width = '100%';
+
+            // Calculations
+            const total = currentQuizPool.length;
+            const percent = total > 0 ? Math.round((score / total) * 100) : 0;
+
+            // Score animation / text update
+            scorePercent.textContent = `${percent}%`;
+            correctAnswersCount.textContent = score;
+            totalQuestionsCount.textContent = total;
+
+            // Circular progress stroke calculation
+            const strokeDashValue = 364.4; // Circumference of radius 58 circle
+            const offset = strokeDashValue - (percent / 100) * strokeDashValue;
+            scoreCircle.style.strokeDashoffset = offset;
+
+            // Set custom evaluation messages
+            if (percent === 100) {
+                evaluationMessage.textContent = "Naprosto dokonalé! Jste rozený španělštinář! 🥳";
+                scoreCircle.className = "text-emerald-500";
+            } else if (percent >= 80) {
+                evaluationMessage.textContent = "Skvělý výsledek! Skoro všechno máte správně. 👏";
+                scoreCircle.className = "text-teal-500";
+            } else if (percent >= 50) {
+                evaluationMessage.textContent = "Dobrá práce! Určitě to ale zvládnete ještě lépe. 👍";
+                scoreCircle.className = "text-amber-500";
+            } else {
+                evaluationMessage.textContent = "Chce to ještě trochu tréninku. Nevzdávejte se! 💪";
+                scoreCircle.className = "text-rose-500";
+            }
+
+            // Render mistakes if any
+            if (mistakes.length > 0) {
+                mistakesSection.classList.remove('hidden');
+                mistakeBadge.textContent = mistakes.length;
+                mistakesList.innerHTML = '';
+                
+                mistakes.forEach(m => {
+                    const item = document.createElement('div');
+                    item.className = "flex flex-col sm:flex-row justify-between items-start sm:items-center p-4 border-b border-slate-100 dark:border-slate-800/60 last:border-0 hover:bg-slate-50 dark:hover:bg-slate-900/40 transition";
+                    item.innerHTML = `
+                        <div class="space-y-1">
+                            <span class="text-xs uppercase tracking-wider font-semibold text-slate-400">Otázka</span>
+                            <p class="font-bold text-slate-700 dark:text-slate-300 text-base">${m.question}</p>
+                        </div>
+                        <div class="flex gap-4 mt-2 sm:mt-0">
+                            <div class="text-left sm:text-right">
+                                <span class="block text-xs uppercase tracking-wider font-semibold text-rose-400">Vaše odpověď</span>
+                                <span class="font-medium text-rose-600 dark:text-rose-400">${m.userAnswer || '— (nevyplněno)'}</span>
+                            </div>
+                            <div class="text-left sm:text-right">
+                                <span class="block text-xs uppercase tracking-wider font-semibold text-emerald-500">Správně</span>
+                                <span class="font-bold text-emerald-600 dark:text-emerald-400">${m.correctAnswer}</span>
+                            </div>
+                        </div>
+                    `;
+                    mistakesList.appendChild(item);
+                });
+            } else {
+                mistakesSection.classList.add('hidden');
+            }
+        }
+
+        // --- RETRY / GO BACK TO SETUP ---
+        retryBtn.addEventListener('click', () => {
+            resultsScreen.classList.add('hidden');
+            setupScreen.classList.remove('hidden');
+            
+            // Re-render categories to reflect changes
+            renderCategories();
+        });
+    </script>
+</body>
+</html>
+
+```
